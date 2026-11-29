@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#b91c1c">
+  <title>জীবনবিন্দু — রক্তদাতা সংযোগ</title>
+  <style>
+    :root{--red:#b91c1c;--red2:#991b1b;--ink:#202124;--muted:#667085;--bg:#fff7f7;--line:#f0d4d4}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Noto Sans Bengali",sans-serif}
+    header{background:linear-gradient(135deg,#991b1b,#dc2626);color:white;padding:22px 18px 26px;border-radius:0 0 24px 24px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{font-size:32px;background:#ffffff22;border-radius:14px;padding:8px}
+    h1{font-size:25px;margin:0}
+    header p{margin:5px 0 0;color:#ffe4e6;font-size:14px}
+    main{max-width:760px;margin:0 auto;padding:16px}
+    .notice{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px;color:#6b3030;margin:14px 0}
+    .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+    button,.tab{border:0;border-radius:12px;padding:12px 10px;font:inherit;font-weight:650;cursor:pointer}
+    .tab{background:#fee2e2;color:#991b1b}
+    .tab.active{background:var(--red);color:#fff}
+    .panel{background:white;border:1px solid var(--line);border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 5px 18px #7f1d1d0a}
+    h2{font-size:19px;margin:0 0 14px}
+    h3{font-size:16px;margin:18px 0 10px}
+    label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+    input,select{width:100%;padding:12px;border:1px solid #d0d5dd;border-radius:10px;font:inherit;background:white}
+    input[type=checkbox]{width:auto}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+    .primary{background:var(--red);color:white;width:100%;margin-top:16px}
+    .primary:active{background:var(--red2)}
+    .secondary{background:#fee2e2;color:#991b1b;padding:8px 12px;font-size:13px}
+    .reveal-btn{background:#b91c1c;color:#fff;padding:8px 12px;font-size:13px}
+    .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+    .phone-box{font-size:14px;font-weight:700;color:#111827;background:#fef2f2;border:1px dashed #fca5a5;padding:7px 11px;border-radius:10px;margin-top:8px}
+    .phone-box a{color:#b91c1c;text-decoration:none;font-weight:600}
+    .small{font-size:12px;color:var(--muted);line-height:1.5}
+    .hidden{display:none!important}
+    .result{border:1px solid var(--line);padding:14px;border-radius:12px;margin:10px 0}
+    .tag{display:inline-block;background:#fee2e2;color:#991b1b;border-radius:20px;padding:3px 9px;font-size:12px;font-weight:700}
+    .badge-ok{display:inline-block;background:#dcfce7;color:#166534;border-radius:20px;padding:3px 9px;font-size:12px;font-weight:600;margin-left:6px}
+    .badge-wait{display:inline-block;background:#fef3c7;color:#92400e;border-radius:20px;padding:3px 9px;font-size:12px;font-weight:600;margin-left:6px}
+    .list-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:20px}
+    footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 10px;line-height:1.6}
+    .status{font-size:13px;margin-top:10px;line-height:1.5}
+    @media(max-width:560px){.grid,.grid-3{grid-template-columns:1fr}.tab{font-size:12px;padding:11px 5px}}
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">🩸</div>
+    <div>
+      <h1>জীবনবিন্দু</h1>
+      <p>এক ফোঁটা রক্ত, বাঁচাতে পারে একটি প্রাণ</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="notice">
+    <strong>সতর্কতা:</strong> জরুরি প্রয়োজনে শুধুমাত্র অ্যাপ বা ওয়েবসাইটের ওপর নির্ভর না করে নিকটস্থ হাসপাতাল ও ব্লাড ব্যাংকের সাথে সরাসরি যোগাযোগ করুন।
+  </div>
+
+  <nav class="tabs" aria-label="প্রধান মেনু">
+    <button type="button" class="tab active" data-tab="search">রক্ত খুঁজুন</button>
+    <button type="button" class="tab" data-tab="donor">দাতা নিবন্ধন</button>
+    <button type="button" class="tab" data-tab="request">জরুরি অনুরোধ</button>
+  </nav>
+
+  <section id="search" class="panel">
+    <h2>রক্তদাতা খুঁজুন</h2>
+    <div class="grid-3">
+      <div>
+        <label for="sGroup">রক্তের গ্রুপ</label>
+        <select id="sGroup">
+          <option value="">সব গ্রুপ</option>
+          <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+          <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+        </select>
+      </div>
+      <div>
+        <label for="sDistrict">জেলা</label>
+        <input id="sDistrict" placeholder="যেমন: রংপুর">
+      </div>
+      <div>
+        <label for="sUpazila">উপজেলা</label>
+        <input id="sUpazila" placeholder="যেমন: সদর">
+      </div>
+    </div>
+    <label><input id="onlyEligible" type="checkbox" checked> শুধু যাদের শেষ রক্তদানের পর অন্তত ৯০ দিন হয়েছে</label>
+    <button class="primary" id="findBtn" type="button">দাতা খুঁজুন</button>
+    <div id="results" aria-live="polite" class="status"></div>
+  </section>
+
+  <section id="donor" class="panel hidden">
+    <h2>রক্তদাতা হিসেবে নিবন্ধন</h2>
+    <form id="donorForm">
+      <label for="dName">নাম</label>
+      <input id="dName" required maxlength="60" placeholder="আপনার নাম">
+      <div class="grid">
+        <div>
+          <label for="dGroup">রক্তের গ্রুপ</label>
+          <select id="dGroup" required>
+            <option value="">নির্বাচন করুন</option>
+            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+            <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+          </select>
+        </div>
+        <div>
+          <label for="dPhone">মোবাইল নম্বর</label>
+          <input id="dPhone" type="tel" required placeholder="01XXXXXXXXX" pattern="01[0-9]{9}" title="১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর দিন">
+        </div>
+      </div>
+      <div class="grid">
+        <div><label for="dDistrict">জেলা</label><input id="dDistrict" required placeholder="জেলা"></div>
+        <div><label for="dUpazila">উপজেলা</label><input id="dUpazila" required placeholder="উপজেলা"></div>
+      </div>
+      <label for="dDate">সর্বশেষ রক্তদানের তারিখ (না দিলে ফাঁকা রাখুন)</label>
+      <input id="dDate" type="date">
+      <label><input id="dAvailable" type="checkbox" checked> বর্তমানে রক্তদানে আগ্রহী</label>
+      <label><input id="dConsent" type="checkbox" required> আমি সম্মতি দিচ্ছি যে আমার নাম, রক্তের গ্রুপ, এলাকা ও যোগাযোগ নম্বর রক্তদাতা খোঁজার কাজে দেখানো হতে পারে।</label>
+      <p class="small">গোপনীয়তা: এই ডেমোতে দাতার ফোন নম্বর ডাটাবেস থেকে ব্রাউজারে আসে। নম্বর লুকানোর বোতাম শুধু পর্দায় লুকায়—প্রযুক্তিগতভাবে তথ্য গোপন করে না। প্রকাশ্যে চালুর আগে নিরাপদ সার্ভার-সাইড ব্যবস্থা দরকার।</p>
+      <button class="primary" type="submit">নিবন্ধন সংরক্ষণ করুন</button>
+      <div id="donorStatus" class="status" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <section id="request" class="panel hidden">
+    <h2>জরুরি রক্তের অনুরোধ</h2>
+    <form id="requestForm">
+      <label for="rGroup">প্রয়োজনীয় রক্তের গ্রুপ</label>
+      <select id="rGroup" required>
+        <option value="">নির্বাচন করুন</option>
+        <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+        <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+      </select>
+      <div class="grid">
+        <div><label for="rDistrict">জেলা</label><input id="rDistrict" required placeholder="জেলা"></div>
+        <div><label for="rUpazila">উপজেলা</label><input id="rUpazila" required placeholder="উপজেলা"></div>
+      </div>
+      <label for="rHospital">হাসপাতাল / স্থান</label>
+      <input id="rHospital" required maxlength="120" placeholder="হাসপাতালের নাম">
+      <label for="rWhen">কখন প্রয়োজন</label>
+      <input id="rWhen" type="datetime-local" required>
+      <label for="rContact">যোগাযোগ নম্বর</label>
+      <input id="rContact" type="tel" required placeholder="01XXXXXXXXX" pattern="01[0-9]{9}" title="১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর দিন">
+      <button class="primary" type="submit">অনুরোধ জমা দিন</button>
+      <div id="requestStatus" class="status" aria-live="polite"></div>
+    </form>
+    <div class="list-head">
+      <h3 style="margin:0">সাম্প্রতিক জরুরি অনুরোধের তালিকা</h3>
+      <button type="button" class="secondary" id="refreshRequestsBtn">রিফ্রেশ</button>
+    </div>
+    <div id="requestList" aria-live="polite"></div>
+  </section>
+
+  <footer>
+    জীবনবিন্দু — মানবতার সেবায়<br>
+    স্বেচ্ছাসেবী সেবা — রক্তের বিনিময়ে কোনো আর্থিক লেনদেন নিষিদ্ধ
+  </footer>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  // Supabase Dashboard > Project Settings > API থেকে Project URL ও publishable/anon key বসান।
+  const SUPABASE_URL = 'https://gwsunwblxykidpctlhyj.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_Y4zh0wKlahc0bzQha4RUrQ_2KBWAvlK';
+  const COOLDOWN_DAYS = 90;
+
+  const $ = (id) => document.getElementById(id);
+  const bloodGroups = ['A+','A-','B+','B-','AB+','AB-','O+','O-'];
+  let supabaseClient = null;
+
+  function setStatus(id, message, isError = false) {
+    const el = $(id);
+    el.textContent = message;
+    el.style.color = isError ? '#b42318' : '#166534';
+  }
+
+  function checkDonationEligibility(lastDonationDate) {
+    if (!lastDonationDate) {
+      return { eligible: false, badgeText: 'তারিখ দেওয়া নেই', detailText: 'সর্বশেষ রক্তদানের তারিখ যাচাই করা যায়নি' };
+    }
+    const lastDate = new Date(lastDonationDate + 'T00:00:00');
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (Number.isNaN(lastDate.getTime()) || lastDate > today) {
+      return { eligible: false, badgeText: 'তারিখ যাচাই প্রয়োজন', detailText: 'রক্তদানের তারিখ সঠিক নয়' };
+    }
+    const daysSince = Math.floor((today - lastDate) / 86400000);
+    const daysRemaining = Math.max(0, COOLDOWN_DAYS - daysSince);
+    return daysSince >= COOLDOWN_DAYS
+      ? { eligible: true, badgeText: '৯০ দিন পার হয়েছে', detailText: `সর্বশেষ রক্তদান: ${lastDonationDate} (${daysSince} দিন আগে)` }
+      : { eligible: false, badgeText: `আরও ${daysRemaining} দিন বাকি`, detailText: `সর্বশেষ রক্তদান: ${lastDonationDate} (${daysSince} দিন আগে)` };
+  }
+
+  function formatDateTime(value) {
+    if (!value) return 'উল্লেখ নেই';
+    const dt = new Date(value);
+    if (Number.isNaN(dt.getTime())) return value;
+    return dt.toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short' });
+  }
+
+  function addPhoneReveal(parent, phoneNumber) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'reveal-btn';
+    button.textContent = 'নম্বর দেখুন';
+    const box = document.createElement('div');
+    box.className = 'phone-box hidden';
+    const link = document.createElement('a');
+    link.href = `tel:${phoneNumber}`;
+    link.textContent = `📞 কল করুন (${phoneNumber})`;
+    box.append(link);
+    button.addEventListener('click', () => {
+      const nowHidden = box.classList.toggle('hidden');
+      button.textContent = nowHidden ? 'নম্বর দেখুন' : 'নম্বর লুকান';
+    });
+    parent.append(button, box);
+  }
+
+  function showTab(tabId) {
+    document.querySelectorAll('.tab').forEach(btn => {
+      const active = btn.dataset.tab === tabId;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+    ['search', 'donor', 'request'].forEach(id => $(id).classList.toggle('hidden', id !== tabId));
+    if (tabId === 'request') loadBloodRequests();
+  }
+
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => showTab(btn.dataset.tab));
+  });
+
+  function ensureClient() {
+    if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+      throw new Error('Supabase লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।');
+    }
+    if (!supabaseClient) supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    return supabaseClient;
+  }
+
+  $('donorForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!$('donorForm').reportValidity()) return;
+    const button = $('donorForm').querySelector('button[type="submit"]');
+    button.disabled = true;
+    setStatus('donorStatus', 'তথ্য সংরক্ষণ হচ্ছে...');
+    const payload = {
+      full_name: $('dName').value.trim(),
+      blood_group: $('dGroup').value,
+      phone: $('dPhone').value.trim(),
+      district: $('dDistrict').value.trim(),
+      upazila: $('dUpazila').value.trim(),
+      last_donation_date: $('dDate').value || null,
+      available: $('dAvailable').checked
+    };
+    try {
+      const { error } = await ensureClient().from('donors').insert([payload]);
+      if (error) throw error;
+      $('donorForm').reset();
+      setStatus('donorStatus', 'আপনার দাতা নিবন্ধন সফলভাবে সংরক্ষিত হয়েছে।');
+    } catch (error) {
+      setStatus('donorStatus', `সংরক্ষণ করা যায়নি: ${error.message}`, true);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  async function searchDonors() {
+    const out = $('results');
+    out.textContent = 'খোঁজা হচ্ছে...';
+    $('findBtn').disabled = true;
+    try {
+      let query = ensureClient().from('donors')
+        .select('id, full_name, blood_group, phone, district, upazila, last_donation_date, available')
+        .neq('available', false);
+      const group = $('sGroup').value;
+      const district = $('sDistrict').value.trim();
+      const upazila = $('sUpazila').value.trim();
+      if (group) query = query.eq('blood_group', group);
+      if (district) query = query.ilike('district', `%${district}%`);
+      if (upazila) query = query.ilike('upazila', `%${upazila}%`);
+      const { data, error } = await query.limit(100);
+      if (error) throw error;
+
+      const filtered = (data || []).map(d => ({...d, eligibility: checkDonationEligibility(d.last_donation_date)}));
+      const finalList = $('onlyEligible').checked ? filtered.filter(d => d.eligibility.eligible) : filtered;
+      out.replaceChildren();
+
+      if (!finalList.length) {
+        out.textContent = 'এই শর্তে কোনো রক্তদাতা পাওয়া যায়নি।';
+        return;
+      }
+
+      finalList.forEach(d => {
+        const card = document.createElement('div');
+        card.className = 'result';
+        const name = document.createElement('strong');
+        name.textContent = d.full_name || 'রক্তদাতা';
+        const group = document.createElement('span');
+        group.className = 'tag';
+        group.textContent = d.blood_group || 'গ্রুপ নেই';
+        const badge = document.createElement('span');
+        badge.className = d.eligibility.eligible ? 'badge-ok' : 'badge-wait';
+        badge.textContent = d.eligibility.badgeText;
+        const area = document.createElement('p');
+        area.textContent = `${d.district || ''}, ${d.upazila || ''}`;
+        const detail = document.createElement('p');
+        detail.className = 'small';
+        detail.textContent = d.eligibility.detailText;
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+        if (d.phone) addPhoneReveal(actions, d.phone);
+        card.append(name, document.createTextNode(' '), group, badge, area, detail, actions);
+        out.append(card);
+      });
+    } catch (error) {
+      out.textContent = `তথ্য আনতে সমস্যা হয়েছে: ${error.message}`;
+    } finally {
+      $('findBtn').disabled = false;
+    }
+  }
+
+  $('findBtn').addEventListener('click', searchDonors);
+
+  async function loadBloodRequests() {
+    const list = $('requestList');
+    list.textContent = 'অনুরোধগুলো লোড হচ্ছে...';
+    try {
+      const { data, error } = await ensureClient().from('blood_requests')
+        .select('id, blood_group, district, upazila, hospital, needed_at, contact_phone, created_at')
+        .order('created_at', { ascending: false }).limit(20);
+      if (error) throw error;
+      list.replaceChildren();
+      if (!data || !data.length) {
+        list.textContent = 'এখনো কোনো জরুরি রক্তের অনুরোধ জমা হয়নি।';
+        return;
+      }
+      data.forEach(request => {
+        const card = document.createElement('div');
+        card.className = 'result';
+        const tag = document.createElement('span');
+        tag.className = 'tag';
+        tag.textContent = `${request.blood_group} রক্ত প্রয়োজন`;
+        const hospital = document.createElement('p');
+        hospital.style.fontWeight = '600';
+        hospital.style.margin = '8px 0 4px';
+        hospital.textContent = `${request.hospital} (${request.district}, ${request.upazila})`;
+        const time = document.createElement('p');
+        time.className = 'small';
+        time.textContent = `প্রয়োজনের সময়: ${formatDateTime(request.needed_at)}`;
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+        if (request.contact_phone) addPhoneReveal(actions, request.contact_phone);
+        card.append(tag, hospital, time, actions);
+        list.append(card);
+      });
+    } catch (error) {
+      list.textContent = `অনুরোধের তালিকা আনতে সমস্যা হয়েছে: ${error.message}`;
+    }
+  }
+
+  $('refreshRequestsBtn').addEventListener('click', loadBloodRequests);
+
+  $('requestForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!$('requestForm').reportValidity()) return;
+    const button = $('requestForm').querySelector('button[type="submit"]');
+    button.disabled = true;
+    setStatus('requestStatus', 'অনুরোধ জমা হচ্ছে...');
+    const payload = {
+      blood_group: $('rGroup').value,
+      district: $('rDistrict').value.trim(),
+      upazila: $('rUpazila').value.trim(),
+      hospital: $('rHospital').value.trim(),
+      needed_at: $('rWhen').value,
+      contact_phone: $('rContact').value.trim()
+    };
+    try {
+      const { error } = await ensureClient().from('blood_requests').insert([payload]);
+      if (error) throw error;
+      $('requestForm').reset();
+      setStatus('requestStatus', 'আপনার জরুরি রক্তের অনুরোধ জমা হয়েছে।');
+      await loadBloodRequests();
+    } catch (error) {
+      setStatus('requestStatus', `অনুরোধ জমা দেওয়া যায়নি: ${error.message}`, true);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  // প্রাথমিকভাবে শুধু রক্ত খোঁজার ট্যাব দেখানো হবে।
+})();
+</script>
+</body>
+</html>
