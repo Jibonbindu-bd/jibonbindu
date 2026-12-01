@@ -401,6 +401,14 @@
 
   // প্রাথমিকভাবে শুধু রক্ত খোঁজার ট্যাব দেখানো হবে।
 })();
+</script><script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/jibonbindu/service-worker.js')
+      .then(() => console.log('JibonBindu App Ready'))
+      .catch(error => console.log('Service Worker Error:', error));
+  });
+}
 </script>
 </body>
 </html>
