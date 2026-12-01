@@ -1,1 +1,26 @@
 
+{
+  "name": "জীবনবিন্দু",
+  "short_name": "জীবনবিন্দু",
+  "description": "জরুরি রক্তদাতা খুঁজুন এবং রক্তদাতা হিসেবে নিবন্ধন করুন।",
+  "start_url": "/jibonbindu/",
+  "scope": "/jibonbindu/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#009688",
+  "lang": "bn",
+  "icons": [
+    {
+      "src": "/jibonbindu/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/jibonbindu/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
+
